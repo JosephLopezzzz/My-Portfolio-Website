@@ -79,6 +79,14 @@ const certificationPaths: CertificationPath[] = [
         icons: [{ component: FaChartBar, alt: 'Power BI', className: 'text-[#F2C811]' }],
       },
       {
+        title: 'Power BI Time Intelligence',
+        issuer: 'Coddy Team',
+        date: '2026',
+        link: '/certs/power-bi-time-intelligence.pdf',
+        badgeUrl: 'https://coddy.tech/certifications/sx1ZOs-power_bi-AObye8',
+        icons: [{ component: FaChartBar, alt: 'Power BI', className: 'text-[#F2C811]' }],
+      },
+      {
         title: 'SQLite Fundamentals',
         issuer: 'Coddy Team',
         date: '2026',
