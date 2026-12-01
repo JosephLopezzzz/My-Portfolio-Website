@@ -71,6 +71,14 @@ const certificationPaths: CertificationPath[] = [
         icons: [{ component: FaChartBar, alt: 'Power BI', className: 'text-[#F2C811]' }],
       },
       {
+        title: 'Power BI DAX with CALCULATE',
+        issuer: 'Coddy Team',
+        date: '2026',
+        link: '/certs/power-bi-dax-with-calculate.pdf',
+        badgeUrl: 'https://coddy.tech/certifications/sx1ZOs-power_bi-THGA8Q',
+        icons: [{ component: FaChartBar, alt: 'Power BI', className: 'text-[#F2C811]' }],
+      },
+      {
         title: 'SQLite Fundamentals',
         issuer: 'Coddy Team',
         date: '2026',
