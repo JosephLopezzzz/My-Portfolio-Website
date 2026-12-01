@@ -4,7 +4,6 @@ import type { RefObject } from 'react';
 const facts = [
   { label: 'Education', value: 'BSIT / Bestlink College / Expected 2027' },
   { label: 'Focus', value: 'Full-stack web and mobile applications' },
-  { label: 'Community', value: 'App Builders PH' },
 ];
 
 const AboutSection = () => {
@@ -20,8 +19,8 @@ const AboutSection = () => {
               I’m Joseph, an IT student at Bestlink College of the Philippines,
               expected to graduate in 2027. I work across front-end interfaces,
               APIs, and data-backed features, and build projects to learn by
-              shipping complete workflows. I’m part of App Builders PH and open
-              to scoped freelance collaborations.
+              shipping complete workflows. I’m open to scoped freelance
+              collaborations.
             </p>
           </div>
 
