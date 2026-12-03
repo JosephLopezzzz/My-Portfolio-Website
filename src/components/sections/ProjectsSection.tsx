@@ -117,7 +117,7 @@ const projects: Project[] = [
     linkLabel: "Brand Site",
     livePreview: "https://nokma-branding.vercel.app/",
     download:
-      "https://expo.dev/accounts/josephlopezzzz/projects/coach-hoo/builds/c3b15c7e-98fd-4494-92d5-f19a428eef43",
+      "https://expo.dev/accounts/josephlopezzzz/projects/coach-hoo/builds/67f93af1-f37d-47a7-bfbe-9cd45b51fcad",
     image: "/nokma logo.png",
     imageAlt: "Nokma brand mark",
     bgImage: "/bgg.jpeg",
