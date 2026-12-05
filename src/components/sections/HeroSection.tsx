@@ -169,6 +169,8 @@ const HeroSection = () => {
                   <span className="sr-only">Email</span>
                 </a>
               </div>
+
+              <VisitorPresence />
             </div>
           </div>
 
@@ -223,8 +225,6 @@ const HeroSection = () => {
               <ArrowUpRight size={15} className="text-muted-foreground" />
             </a>
           </div>
-
-          <VisitorPresence />
 
           </div>
       </section>

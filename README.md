@@ -12,7 +12,7 @@ Personal portfolio for selected web and mobile projects, technical skills, educa
 - A direct project inquiry path, Services and Process sections, plus skills, education, and certificates.
 - A Work with me panel with direct email, LinkedIn, and Google Calendar booking.
 - Ambient particles, an animated cursor, click sparks, and an animated portrait, with reduced motion preferences respected.
-- Illustrated visitor avatars below the hero links, with an active-tab estimate when presence is configured.
+- Illustrated visitor avatars below the hero social icons, with an active-tab estimate when presence is configured.
 
 ## Selected projects
 

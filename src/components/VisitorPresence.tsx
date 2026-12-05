@@ -104,30 +104,34 @@ export default function VisitorPresence() {
     };
   }, []);
 
-  const visibleAvatars = avatarOrder.slice(0, Math.min((count ?? 1) + 1, 4));
-  const label = count === null
-    ? "Sample avatars"
-    : count === 1
-      ? "1 active tab · includes yours"
-      : `${count.toLocaleString()} active tabs`;
+  const visibleAvatars = avatarOrder.slice(0, Math.min(count ?? 1, 4));
 
   return (
-    <div className="mt-4 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2">
-      <div aria-hidden="true" className="flex shrink-0 -space-x-2">
+    <div className="flex w-44 max-w-full flex-col items-start gap-2 border-t border-border/70 pt-3">
+      <div aria-hidden="true" className="flex -space-x-1.5">
         {visibleAvatars.map((portrait) => (
           <img
             key={portrait}
             src={portrait}
             alt=""
-            width={32}
-            height={32}
+            width={24}
+            height={24}
             decoding="async"
-            className="size-8 rounded-full border-2 border-background bg-secondary object-cover ring-1 ring-border"
+            className="size-6 rounded-full border-2 border-background bg-secondary object-cover ring-1 ring-border"
           />
         ))}
       </div>
-      <span role="status" className="rounded-full border border-dashed border-border bg-background px-2.5 py-1 text-xs font-mono text-muted-foreground">
-        {label}
+      <span
+        role="status"
+        title={count === null ? undefined : "Estimate based on active browser tabs"}
+        className="font-mono text-[11px] leading-4 text-muted-foreground"
+      >
+        {count === null ? "Sample avatar" : (
+          <>
+            <strong className="font-semibold text-foreground">{count.toLocaleString()}</strong>
+            {" "}{count === 1 ? "active tab" : "active tabs"}
+          </>
+        )}
       </span>
     </div>
   );
