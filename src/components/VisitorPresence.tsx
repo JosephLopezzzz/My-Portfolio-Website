@@ -1,16 +1,63 @@
 import { useEffect, useState } from "react";
-import { UserRound } from "lucide-react";
 
 let tabId: string | undefined;
 const refreshIntervalMs = 30_000;
+const tabIdKey = "portfolio:presence-tab";
+const avatarOrderKey = "portfolio:visitor-avatars";
+const portraits = Array.from({ length: 8 }, (_, index) => `/visitor-avatars/visitor-${index + 1}.webp`);
+
+function choosePortraits() {
+  try {
+    const saved = window.sessionStorage.getItem(avatarOrderKey)?.split(",");
+    if (saved && new Set(saved).size === portraits.length && saved.length === portraits.length
+      && saved.every((portrait) => portraits.includes(portrait))) {
+      return saved;
+    }
+  } catch {
+    // The portraits still work when browser storage is unavailable.
+  }
+
+  const shuffled = [...portraits];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function getPresenceTabId() {
+  if (tabId) return tabId;
+
+  tabId = globalThis.crypto.randomUUID();
+  try {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    // A newly opened tab can inherit session storage from its opener.
+    if (navigation?.type === "reload") {
+      tabId = window.sessionStorage.getItem(tabIdKey) || tabId;
+    }
+    window.sessionStorage.setItem(tabIdKey, tabId);
+  } catch {
+    // This page can still report presence with an in-memory ID.
+  }
+  return tabId;
+}
 
 export default function VisitorPresence() {
   const [count, setCount] = useState<number | null>(null);
+  const [avatarOrder] = useState(choosePortraits);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(avatarOrderKey, avatarOrder.join(","));
+    } catch {
+      // This tab can keep its portrait order in memory.
+    }
+  }, [avatarOrder]);
 
   useEffect(() => {
     if (typeof globalThis.crypto?.randomUUID !== "function") return;
 
-    const session = tabId ??= globalThis.crypto.randomUUID();
+    const session = getPresenceTabId();
     let controller: AbortController | undefined;
     let unavailable = false;
 
@@ -57,19 +104,30 @@ export default function VisitorPresence() {
     };
   }, []);
 
-  if (count === null) return null;
+  const visibleAvatars = avatarOrder.slice(0, Math.min((count ?? 1) + 1, 4));
+  const label = count === null
+    ? "Sample avatars"
+    : count === 1
+      ? "1 active tab · includes yours"
+      : `${count.toLocaleString()} active tabs`;
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-      <div aria-hidden="true" className="flex -space-x-2">
-        {Array.from({ length: Math.min(count, 3) }, (_, index) => (
-          <span key={index} className="grid size-7 place-items-center rounded-full border-2 border-background bg-secondary text-foreground">
-            <UserRound size={13} />
-          </span>
+    <div className="mt-4 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2">
+      <div aria-hidden="true" className="flex shrink-0 -space-x-2">
+        {visibleAvatars.map((portrait) => (
+          <img
+            key={portrait}
+            src={portrait}
+            alt=""
+            width={32}
+            height={32}
+            decoding="async"
+            className="size-8 rounded-full border-2 border-background bg-secondary object-cover ring-1 ring-border"
+          />
         ))}
       </div>
-      <span title="Approximate count of active tabs, including yours">
-        <span className="font-semibold text-foreground">{count.toLocaleString()}</span> {count === 1 ? "visitor" : "visitors"} viewing now
+      <span role="status" className="rounded-full border border-dashed border-border bg-background px-2.5 py-1 text-xs font-mono text-muted-foreground">
+        {label}
       </span>
     </div>
   );

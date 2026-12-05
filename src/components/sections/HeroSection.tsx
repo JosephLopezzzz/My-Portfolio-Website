@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Github, Linkedin, Mail, ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import ThemeToggle from '@/components/ThemeToggle';
+import VisitorPresence from '@/components/VisitorPresence';
 import { contactEmail, linkedInUrl } from '@/lib/contact';
 import DitherVeil from '@/components/ui/DitherVeil';
 import { useReducedMotion } from 'framer-motion';
@@ -222,6 +223,8 @@ const HeroSection = () => {
               <ArrowUpRight size={15} className="text-muted-foreground" />
             </a>
           </div>
+
+          <VisitorPresence />
 
           </div>
       </section>
