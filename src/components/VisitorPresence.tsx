@@ -104,7 +104,8 @@ export default function VisitorPresence() {
     };
   }, []);
 
-  const visibleAvatars = avatarOrder.slice(0, Math.min(count ?? 1, 4));
+  const viewerCount = count ?? 1;
+  const visibleAvatars = avatarOrder.slice(0, Math.min(viewerCount, 4));
 
   return (
     <div className="flex w-44 max-w-full flex-col items-start gap-2 border-t border-border/70 pt-3">
@@ -123,15 +124,11 @@ export default function VisitorPresence() {
       </div>
       <span
         role="status"
-        title={count === null ? undefined : "Estimate based on active browser tabs"}
+        title={count === null ? "Your current visit only" : "Estimate based on active browser tabs"}
         className="font-mono text-[11px] leading-4 text-muted-foreground"
       >
-        {count === null ? "Sample avatar" : (
-          <>
-            <strong className="font-semibold text-foreground">{count.toLocaleString()}</strong>
-            {" "}{count === 1 ? "active tab" : "active tabs"}
-          </>
-        )}
+        <strong className="font-semibold text-foreground">{viewerCount.toLocaleString()}</strong>
+        {" "}{viewerCount === 1 ? "person" : "people"} viewing now
       </span>
     </div>
   );
