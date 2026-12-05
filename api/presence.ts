@@ -21,8 +21,14 @@ export default async function presence(req: IncomingMessage, res: ServerResponse
     return;
   }
 
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const manualRedis = {
+    url: process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN,
+  };
+  const { url, token } = manualRedis.url && manualRedis.token ? manualRedis : {
+    url: process.env.KV_REST_API_URL,
+    token: process.env.KV_REST_API_TOKEN,
+  };
   if (!url || !token) {
     res.writeHead(204).end();
     return;

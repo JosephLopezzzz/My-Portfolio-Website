@@ -72,7 +72,7 @@ npm run build
 
 The frontend output is written to `dist/`. The public appointment schedule link is in `src/lib/contact.ts`.
 
-Set the server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the Vercel project environment to enable the visitor count. For local use with Vercel Dev, set them in `.env.local`. The site sends a random, temporary tab ID while the tab is visible. The API reports only the approximate number of tabs seen in the past 75 seconds, including the current tab. The row is hidden when the service is unavailable.
+Connect Upstash Redis to the Vercel project to supply the server-only `KV_REST_API_URL` and `KV_REST_API_TOKEN`. A manually configured `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` pair also works. For local use with Vercel Dev, set that pair in `.env.local`. The site checks in with a temporary tab ID every 30 seconds while the tab is visible. The count estimates the number of tabs seen in the past 75 seconds, including the current tab. When the service is unavailable, the display counts only the current visit.
 
 Environment files, local overrides, and private key files are excluded by `.gitignore`. If a credential is ever committed or exposed, rotate it with its provider; adding it to `.gitignore` does not remove it from Git history.
 
