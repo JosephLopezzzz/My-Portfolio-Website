@@ -156,7 +156,7 @@ const projects: Project[] = [
     tags: ["TypeScript", "React Native", "Expo", "SQLite"],
     github: "https://github.com/JosephLopezzzz/Navo",
     download:
-      "https://expo.dev/artifacts/eas/---wn4_cZ5GA4S07Ra0HfZtHzEZNkF1nLjPda6huE3s.apk",
+      "https://github.com/JosephLopezzzz/Navo/releases/download/navo-preview-20261119-c949250/navo.apk",
     downloadLabel: "Download APK",
     coverImage: "/navo-iphone-cover.png",
     previewFrame: "iphone",
