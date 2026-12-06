@@ -18,6 +18,7 @@ import ClickSpark from "@/components/ui/ClickSpark";
 import Particles from "@/components/ui/Particles";
 import RotatingCursor from "@/components/ui/RotatingCursor";
 import WorkWithMe from "@/components/ui/WorkWithMe";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTheme } from "next-themes";
 import { useReducedMotion } from "framer-motion";
@@ -35,6 +36,28 @@ const Index = () => {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!document.documentElement.hasAttribute("data-portfolio-intro")) return;
+
+    const frame = requestAnimationFrame(() => {
+      const intro = document.getElementById("portfolio-intro");
+      if (!intro) return;
+
+      const style = getComputedStyle(intro);
+      if (style.display === "none") {
+        delete document.documentElement.dataset.portfolioIntro;
+        return;
+      }
+      if (style.opacity !== "1") return;
+
+      const elapsed = intro.getAnimations()[0]?.currentTime;
+      const hold = Math.max(0, 340 - (typeof elapsed === "number" ? elapsed : 0));
+      intro.style.setProperty("--intro-hold", `${hold}ms`);
+      intro.setAttribute("data-ready", "");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     <div className="min-h-screen bg-background pb-16 text-foreground overflow-x-hidden relative z-10 sm:pb-0">

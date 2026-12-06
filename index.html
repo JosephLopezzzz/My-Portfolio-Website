@@ -4,6 +4,102 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Joseph T. Lopez — Full-Stack Web Developer</title>
+    <script>
+      (() => {
+        if (location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        try {
+          const key = "portfolio:intro-seen";
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, "1");
+
+          const theme = localStorage.getItem("theme");
+          const dark = theme === "dark" || ((!theme || theme === "system") && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.portfolioIntro = dark ? "dark" : "light";
+
+          const finishIntro = (event) => {
+            if (event.target.id !== "portfolio-intro") return;
+            if (event.animationName === "intro-timeout" && event.type === "animationcancel"
+              && event.target.getAnimations().some((animation) => animation.animationName === "intro-fade")) return;
+            delete document.documentElement.dataset.portfolioIntro;
+            document.removeEventListener("animationend", finishIntro);
+            document.removeEventListener("animationcancel", finishIntro);
+          };
+          document.addEventListener("animationend", finishIntro);
+          document.addEventListener("animationcancel", finishIntro);
+        } catch {
+          // Skip the intro when browser storage is unavailable.
+        }
+      })();
+    </script>
+    <style>
+      #portfolio-intro {
+        display: none;
+      }
+      html[data-portfolio-intro] #portfolio-intro {
+        position: fixed;
+        inset: 0;
+        z-index: 100001;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        background: white;
+        color: hsl(240 10% 4%);
+        animation: intro-timeout 260ms ease-in 2400ms both;
+      }
+      html[data-portfolio-intro="dark"] #portfolio-intro {
+        background: hsl(240 10% 4%);
+        color: hsl(0 0% 98%);
+      }
+      html[data-portfolio-intro] #portfolio-intro[data-ready] {
+        animation-name: intro-fade;
+        animation-delay: var(--intro-hold, 0ms);
+      }
+      html[data-portfolio-intro] #root:focus-within ~ #portfolio-intro {
+        display: none;
+      }
+      .portfolio-intro-mark {
+        display: grid;
+        grid-template-columns: repeat(3, max-content);
+        align-items: center;
+        column-gap: 0.08em;
+        row-gap: 14px;
+        font: 400 clamp(2.75rem, 8vw, 5rem)/1 "Silkscreen", monospace;
+        -webkit-font-smoothing: antialiased;
+      }
+      .portfolio-intro-mark span {
+        animation: intro-letter 210ms ease-out both;
+      }
+      .portfolio-intro-mark span:nth-child(2) { animation-delay: 50ms; }
+      .portfolio-intro-mark span:nth-child(3) { animation-delay: 100ms; }
+      .portfolio-intro-mark::after {
+        content: "";
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: 64px;
+        height: 1px;
+        background: currentColor;
+        opacity: 0.5;
+        animation: intro-rule 180ms ease-out 150ms both;
+      }
+      @keyframes intro-letter {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes intro-rule {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+      @keyframes intro-fade {
+        to { opacity: 0; visibility: hidden; }
+      }
+      @keyframes intro-timeout {
+        to { opacity: 0; visibility: hidden; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html[data-portfolio-intro] #portfolio-intro { display: none; }
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Silkscreen:wght@400&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -27,6 +123,9 @@
 
   <body>
     <div id="root"></div>
+    <div id="portfolio-intro" aria-hidden="true">
+      <div class="portfolio-intro-mark"><span>J</span><span>T</span><span>L</span></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
