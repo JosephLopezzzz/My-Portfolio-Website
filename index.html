@@ -17,58 +17,17 @@
           const dark = theme === "dark" || ((!theme || theme === "system") && matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.dataset.portfolioIntro = dark ? "dark" : "light";
 
-          let audio;
-          let startedWithJ = false;
-          const playLetter = (event) => {
-            if (event.animationName !== "intro-letter" || document.hidden || audio?.state !== "running") return;
-
-            const frequency = Number(event.target.dataset.tone);
-            if (!frequency) return;
-            if (event.target.textContent === "J") startedWithJ = true;
-            if (!startedWithJ) return;
-
-            const now = audio.currentTime;
-            const oscillator = audio.createOscillator();
-            const gain = audio.createGain();
-            oscillator.type = "square";
-            oscillator.frequency.setValueAtTime(frequency, now);
-            oscillator.frequency.setValueAtTime(frequency * 1.25, now + 0.035);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(0.045, now + 0.006);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.105);
-            oscillator.connect(gain).connect(audio.destination);
-            oscillator.start(now);
-            oscillator.stop(now + 0.11);
-          };
-
-          const dismissIntro = () => {
-            delete document.documentElement.dataset.portfolioIntro;
-            document.removeEventListener("animationstart", playLetter);
-            document.removeEventListener("animationend", finishIntro);
-            document.removeEventListener("animationcancel", finishIntro);
-            document.removeEventListener("portfolio-intro-dismiss", dismissIntro);
-            if (audio && audio.state !== "closed") audio.close().catch(() => {});
-          };
           const finishIntro = (event) => {
             if (event.target.id !== "portfolio-intro") return;
+            if (event.type === "animationend" && event.elapsedTime === 0) return;
             if (event.animationName === "intro-timeout" && event.type === "animationcancel"
               && event.target.getAnimations().some((animation) => animation.animationName === "intro-fade")) return;
-            dismissIntro();
+            delete document.documentElement.dataset.portfolioIntro;
+            document.removeEventListener("animationend", finishIntro);
+            document.removeEventListener("animationcancel", finishIntro);
           };
           document.addEventListener("animationend", finishIntro);
           document.addEventListener("animationcancel", finishIntro);
-          document.addEventListener("portfolio-intro-dismiss", dismissIntro);
-
-          try {
-            const autoplay = navigator.getAutoplayPolicy?.("audiocontext");
-            if ((!autoplay || autoplay === "allowed") && typeof AudioContext === "function") {
-              audio = new AudioContext();
-              document.addEventListener("animationstart", playLetter);
-              audio.resume().catch(() => {});
-            }
-          } catch {
-            // The visual intro still runs when audio is unavailable.
-          }
         } catch {
           // Skip the intro when browser storage is unavailable.
         }
@@ -79,26 +38,30 @@
         display: none;
       }
       html[data-portfolio-intro] #portfolio-intro {
+        --intro-surface: white;
         position: fixed;
         inset: 0;
         z-index: 100001;
         display: grid;
         place-items: center;
         pointer-events: none;
-        background: white;
+        background: var(--intro-surface);
         color: hsl(240 10% 4%);
         animation: intro-timeout 360ms ease-in 3200ms both;
       }
       html[data-portfolio-intro="dark"] #portfolio-intro {
-        background: hsl(240 10% 4%);
+        --intro-surface: hsl(240 10% 4%);
         color: hsl(0 0% 98%);
       }
       html[data-portfolio-intro] #portfolio-intro[data-ready] {
         animation-name: intro-fade;
         animation-delay: var(--intro-hold, 0ms);
       }
-      html[data-portfolio-intro] #root:focus-within ~ #portfolio-intro {
+      html[data-portfolio-intro]:has(#root:focus-within) #portfolio-intro {
         display: none;
+      }
+      .portfolio-intro-content {
+        position: relative;
       }
       .portfolio-intro-mark {
         display: grid;
@@ -123,6 +86,37 @@
         background: currentColor;
         opacity: 0.5;
         animation: intro-rule 320ms ease-out 1120ms both;
+      }
+      .portfolio-intro-sound {
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 50%;
+        transform: translateX(-50%);
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        pointer-events: auto;
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .portfolio-intro-sound[hidden], .portfolio-intro-sound[aria-pressed="true"] .portfolio-intro-mute {
+        display: none;
+      }
+      .portfolio-intro-mute path:first-child {
+        stroke: var(--intro-surface);
+      }
+      .portfolio-intro-sound:hover, .portfolio-intro-sound:focus-visible {
+        opacity: 1;
+      }
+      .portfolio-intro-sound:focus-visible {
+        outline: 1px solid currentColor;
+        outline-offset: 2px;
       }
       @keyframes intro-letter {
         from { opacity: 0; transform: translateY(6px); }
@@ -164,12 +158,24 @@
   </head>
 
   <body>
-    <div id="root"></div>
-    <div id="portfolio-intro" aria-hidden="true">
-      <div class="portfolio-intro-mark">
-        <span data-tone="392">J</span><span data-tone="523.25">T</span><span data-tone="659.25">L</span>
+    <div id="portfolio-intro">
+      <div class="portfolio-intro-content">
+        <div class="portfolio-intro-mark" aria-hidden="true">
+          <span data-tone="392">J</span><span data-tone="523.25">T</span><span data-tone="659.25">L</span>
+        </div>
+        <button type="button" class="portfolio-intro-sound" aria-label="Intro sound" aria-pressed="false" title="Play intro with sound" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M6.5 8.5 11 4.6a1 1 0 0 1 1.7.75v13.3a1 1 0 0 1-1.7.75l-4.5-3.9H3.4A1.4 1.4 0 0 1 2 14.1V9.9a1.4 1.4 0 0 1 1.4-1.4z" />
+            <path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.4 9.2a3.4 3.4 0 0 1 0 5.6m2.1-8.2a6.6 6.6 0 0 1 0 10.8m2.1-13.4a9.8 9.8 0 0 1 0 16" />
+            <g class="portfolio-intro-mute" stroke-linecap="round">
+              <path stroke-width="4.5" d="M3.2 3.2 21 21" />
+              <path stroke="currentColor" stroke-width="2" d="M3.2 3.2 21 21" />
+            </g>
+          </svg>
+        </button>
       </div>
     </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
