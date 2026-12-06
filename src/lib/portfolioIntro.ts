@@ -1,3 +1,5 @@
+import { setSoundEnabled } from "@/lib/soundPreference";
+
 const holdMs = 1750;
 
 function playPixelTone(audio: AudioContext, output: GainNode, frequency: number) {
@@ -32,7 +34,8 @@ export function preparePortfolioIntro() {
 
   const updateButton = (enabled: boolean) => {
     button.setAttribute("aria-pressed", String(enabled));
-    button.title = enabled ? "Mute intro sound" : "Play intro with sound";
+    button.title = enabled ? "Mute portfolio sound" : "Play intro and enable portfolio sound";
+    setSoundEnabled(enabled);
   };
 
   const cleanup = () => {

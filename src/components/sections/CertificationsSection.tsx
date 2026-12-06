@@ -4,6 +4,7 @@ import { FaChartBar, FaFileExcel } from 'react-icons/fa';
 import { SiSqlite } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
+import { usePortfolioSound } from "@/lib/portfolioSounds";
 import SpotlightCard from '@/components/ui/SpotlightCard';
 
 interface CertIcon {
@@ -286,6 +287,7 @@ const getVerifyButtonLabel = (url: string) => {
 
 const CertificationsSection = () => {
   const { ref, isVisible } = useScrollAnimation();
+  const { playCue } = usePortfolioSound();
 
   return (
     <section id="certifications" className="w-full relative py-2" ref={ref as React.RefObject<HTMLDivElement>}>
@@ -305,8 +307,8 @@ const CertificationsSection = () => {
               className="relative z-0 w-full overflow-hidden rounded-2xl border border-border/60 bg-card/30 p-0 transition-all duration-300 hover:z-10 hover:scale-[1.02] hover:border-foreground/30 hover:bg-card/45 hover:shadow-2xl focus-within:z-10 focus-within:scale-[1.02] focus-within:border-foreground/30 focus-within:shadow-2xl motion-reduce:hover:scale-100 motion-reduce:focus-within:scale-100"
               spotlightColor="rgba(255, 255, 255, 0.08)"
             >
-              <details className="group/path rounded-2xl open:bg-card/45 transition-colors">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset">
+              <details onToggle={(event) => playCue(event.currentTarget.open ? "open" : "close")} className="group/path rounded-2xl open:bg-card/45 transition-colors">
+                <summary data-sound-hover className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset">
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2.5">
                       <span className="text-lg sm:text-xl font-semibold text-foreground">{path.title}</span>
@@ -342,6 +344,8 @@ const CertificationsSection = () => {
 
                         <div className="min-w-0 flex-1">
                           <SpotlightCard
+                            data-sound="softClick"
+                            data-sound-hover
                             onClick={() => window.open(cert.badgeUrl || cert.link, '_blank')}
                             className="group/card relative z-0 flex cursor-pointer items-center gap-4 rounded-2xl border border-border/80 bg-card/40 p-4 shadow-lg transition-all duration-300 hover:z-10 hover:scale-[1.02] hover:border-foreground/30 hover:bg-card/70 hover:shadow-2xl focus-within:z-10 focus-within:scale-[1.02] focus-within:border-foreground/30 focus-within:shadow-2xl motion-reduce:hover:scale-100 motion-reduce:focus-within:scale-100 sm:gap-6 sm:p-5"
                             spotlightColor="rgba(255, 255, 255, 0.08)"
@@ -361,6 +365,8 @@ const CertificationsSection = () => {
 
                               <div className="flex flex-wrap items-center gap-3">
                                 <a
+                                  data-sound="softClick"
+                                  data-sound-hover
                                   href={cert.link}
                                   target="_blank"
                                   rel="noreferrer"
@@ -371,6 +377,8 @@ const CertificationsSection = () => {
                                 </a>
                                 {cert.badgeUrl && (
                                   <a
+                                    data-sound="softClick"
+                                    data-sound-hover
                                     href={cert.badgeUrl}
                                     target="_blank"
                                     rel="noreferrer"

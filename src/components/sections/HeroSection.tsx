@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Github, Linkedin, Mail, ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import ThemeToggle from '@/components/ThemeToggle';
+import { usePortfolioSound } from '@/lib/portfolioSounds';
 import VisitorPresence from '@/components/VisitorPresence';
 import { contactEmail, linkedInUrl } from '@/lib/contact';
 import DitherVeil from '@/components/ui/DitherVeil';
@@ -36,6 +36,10 @@ const HeroSection = () => {
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
+  const { playCue } = usePortfolioSound();
+  const roleHeading = useRef<HTMLHeadingElement>(null);
+  const playPortraitReveal = useCallback(() => playCue('dither'), [playCue]);
+  const playPortraitToggle = useCallback((pinned: boolean) => playCue(pinned ? 'open' : 'close'), [playCue]);
 
   const [roleIndex, setRoleIndex] = useState(0);
   const [roleText, setRoleText] = useState('');
@@ -56,7 +60,15 @@ const HeroSection = () => {
 
     let activeRoleIndex = 0;
     let characterIndex = 0;
+    let typedLetters = 0;
     let timeout: number;
+    let headingVisible = false;
+
+    const heading = roleHeading.current;
+    const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
+      headingVisible = entry.isIntersecting;
+    }) : null;
+    if (heading) observer?.observe(heading);
 
     setRoleIndex(activeRoleIndex);
     setRoleText('');
@@ -65,6 +77,9 @@ const HeroSection = () => {
       const role = HERO_ROLES[activeRoleIndex].text;
       characterIndex += 1;
       setRoleText(role.slice(0, characterIndex));
+      if (/\S/.test(role[characterIndex - 1]) && ++typedLetters % 3 === 0 && headingVisible) {
+        playCue('type');
+      }
 
       if (characterIndex < role.length) {
         timeout = window.setTimeout(typeNextCharacter, ROLE_TYPE_DELAY_MS);
@@ -90,8 +105,11 @@ const HeroSection = () => {
     };
 
     timeout = window.setTimeout(typeNextCharacter, ROLE_START_DELAY_MS);
-    return () => window.clearTimeout(timeout);
-  }, [mounted, prefersReducedMotion]);
+    return () => {
+      window.clearTimeout(timeout);
+      observer?.disconnect();
+    };
+  }, [mounted, playCue, prefersReducedMotion]);
 
   const isDark = resolvedTheme === 'dark';
 
@@ -123,6 +141,8 @@ const HeroSection = () => {
                     revealRadius={84}
                     softness={0.45}
                     linger={0.7}
+                    onRevealStart={playPortraitReveal}
+                    onPinnedChange={playPortraitToggle}
                     className="w-full h-full"
                   />
                 ))}
@@ -156,15 +176,15 @@ const HeroSection = () => {
               </div>
 
               <div className="flex items-center gap-2 text-muted-foreground">
-                <a href="https://github.com/JosephLopezzzz" target="_blank" rel="noreferrer" className={HERO_SOCIAL_LINK_CLASS_NAME}>
+                <a data-sound="softClick" data-sound-hover href="https://github.com/JosephLopezzzz" target="_blank" rel="noreferrer" className={HERO_SOCIAL_LINK_CLASS_NAME}>
                   <Github size={20} />
                   <span className="sr-only">GitHub</span>
                 </a>
-                <a href={linkedInUrl} target="_blank" rel="noreferrer" className={HERO_SOCIAL_LINK_CLASS_NAME}>
+                <a data-sound="softClick" data-sound-hover href={linkedInUrl} target="_blank" rel="noreferrer" className={HERO_SOCIAL_LINK_CLASS_NAME}>
                   <Linkedin size={20} />
                   <span className="sr-only">LinkedIn</span>
                 </a>
-                <a href={`mailto:${contactEmail}`} className={HERO_SOCIAL_LINK_CLASS_NAME}>
+                <a data-sound="softClick" data-sound-hover href={`mailto:${contactEmail}`} className={HERO_SOCIAL_LINK_CLASS_NAME}>
                   <Mail size={20} />
                   <span className="sr-only">Email</span>
                 </a>
@@ -176,6 +196,7 @@ const HeroSection = () => {
 
           {/* Heading */}
           <h2
+            ref={roleHeading}
             className={`min-h-[2.4em] sm:min-h-[1.3em] text-2xl sm:text-3xl font-normal text-foreground mb-6 leading-tight ${HERO_ROLES[roleIndex].fontClassName}`}
             aria-label={HERO_ROLES_LABEL}
           >
@@ -200,6 +221,8 @@ const HeroSection = () => {
           {/* CTA Group */}
           <div className="flex flex-wrap items-center gap-3">
             <a
+              data-sound="click"
+              data-sound-hover
               href={`mailto:${contactEmail}?subject=Project%20inquiry`}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 font-medium text-background bg-foreground rounded-lg hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-sm"
             >
@@ -208,6 +231,8 @@ const HeroSection = () => {
             </a>
 
             <a
+              data-sound="click"
+              data-sound-hover
               href="#projects"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 font-medium text-foreground bg-transparent border border-border rounded-lg hover:bg-secondary/60 hover:border-foreground/30 hover:-translate-y-0.5 active:translate-y-0 transition-all"
             >
@@ -216,6 +241,8 @@ const HeroSection = () => {
             </a>
 
             <a
+              data-sound="click"
+              data-sound-hover
               href="/resume"
               target="_blank"
               rel="noopener noreferrer"

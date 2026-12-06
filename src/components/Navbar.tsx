@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import GlassSurface from './GlassSurface';
 import { useActiveSection } from '@/hooks/useActiveSection';
+import { usePortfolioSound } from '@/lib/portfolioSounds';
 
 const navLinks = [
   { name: 'Home', href: '#home', id: 'home' },
@@ -17,6 +18,12 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isNavVisible, setIsNavVisible] = useState(true);
   const activeSection = useActiveSection();
+  const { playCue } = usePortfolioSound();
+
+  const setMenuOpen = (open: boolean) => {
+    setIsOpen(open);
+    playCue(open ? "open" : "close");
+  };
 
   useEffect(() => {
     let previousScrollY = window.scrollY;
@@ -39,7 +46,7 @@ const Navbar = () => {
       {isOpen && (
         <div
           className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 md:hidden animate-fade-in"
-          onClick={() => setIsOpen(false)}
+          onClick={() => setMenuOpen(false)}
         />
       )}
       
@@ -63,7 +70,9 @@ const Navbar = () => {
               {navLinks.map((link) => (
                 <a 
                   key={link.name} 
-                  href={link.href} 
+                  data-sound="click"
+                  data-sound-hover
+                  href={link.href}
                   className={`nav-link ${
                     activeSection === link.id 
                       ? 'active font-semibold' 
@@ -78,7 +87,8 @@ const Navbar = () => {
             {/* Mobile Menu Button */}
             <div className="flex items-center gap-4">
               <button
-                onClick={() => setIsOpen(!isOpen)}
+                data-sound-hover
+                onClick={() => setMenuOpen(!isOpen)}
                 className="md:hidden p-2 hover:bg-secondary transition-colors z-50 relative"
                 aria-label="Toggle menu"
                 aria-expanded={isOpen}
@@ -103,6 +113,8 @@ const Navbar = () => {
                 {navLinks.map((link, index) => (
                   <a
                     key={link.name}
+                    data-sound="click"
+                    data-sound-hover
                     href={link.href}
                     onClick={() => setIsOpen(false)}
                     className={`rounded-xl px-4 py-3 transition-all duration-300 ${

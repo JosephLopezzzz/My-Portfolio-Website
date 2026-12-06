@@ -11,6 +11,8 @@ interface DitherVeilProps {
   revealRadius?: number;
   softness?: number;
   linger?: number;
+  onRevealStart?: () => void;
+  onPinnedChange?: (pinned: boolean) => void;
 }
 
 const MASK_SCALE = 0.5;
@@ -109,6 +111,8 @@ export default function DitherVeil({
   revealRadius = 84,
   softness = 0.65,
   linger = 0.7,
+  onRevealStart,
+  onPinnedChange,
 }: DitherVeilProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -215,6 +219,7 @@ export default function DitherVeil({
     let resizePending = true;
     let pinned = false;
     let pointerOver = false;
+    let revealPending = false;
     const pointer = { x: 0, y: 0, inside: false, fresh: true, placed: false };
     const brush = { x: 0, y: 0 };
 
@@ -283,6 +288,10 @@ export default function DitherVeil({
       maskUniforms.tPrev.value = masks[0].texture;
       viewUniforms.tMask.value = masks[0].texture;
       renderer.render({ scene: viewMesh, clear: true });
+      if (revealPending && image && pointer.inside && visible) {
+        revealPending = false;
+        onRevealStart?.();
+      }
       brush.x = pointer.x;
       brush.y = pointer.y;
       pointer.fresh = false;
@@ -302,6 +311,9 @@ export default function DitherVeil({
       trailUntil = performance.now() + linger * 1000;
     };
     const onMove = (event: PointerEvent) => {
+      if (event.type === 'pointerenter' && event.isTrusted && event.pointerType !== 'touch' && !event.buttons && !pinned) {
+        revealPending = true;
+      }
       locate(event);
       pointerOver = true;
       if (!pointer.inside) {
@@ -311,13 +323,16 @@ export default function DitherVeil({
       wake();
     };
     const onLeave = () => {
+      revealPending = false;
       pointerOver = false;
       pointer.inside = pinned;
       refreshTrail();
       wake();
     };
-    const onClick = () => {
+    const onClick = (event: MouseEvent | KeyboardEvent) => {
+      revealPending = false;
       pinned = !pinned;
+      if (event.isTrusted && image && visible) onPinnedChange?.(pinned);
       if (!pointer.placed) {
         pointer.x = width / 2;
         pointer.y = height / 2;
@@ -331,11 +346,12 @@ export default function DitherVeil({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
+      if (event.repeat) return;
       pointer.x = width / 2;
       pointer.y = height / 2;
       pointer.placed = true;
       pointer.fresh = true;
-      onClick();
+      onClick(event);
     };
     const onResize = () => {
       resizePending = true;
@@ -401,7 +417,7 @@ export default function DitherVeil({
       loseContext?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, [linger, pixelSize, revealRadius, softness, src]);
+  }, [linger, onPinnedChange, onRevealStart, pixelSize, revealRadius, softness, src]);
 
   return (
     <div

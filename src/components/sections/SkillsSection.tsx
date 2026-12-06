@@ -5,6 +5,7 @@ import { SiSqlite } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { LayoutGrid } from 'lucide-react';
+import { usePortfolioSound } from "@/lib/portfolioSounds";
 import SpotlightCard from '@/components/ui/SpotlightCard';
 
 type Skill = { name: string; icon?: string; component?: IconType; iconClassName?: string; invertDark?: boolean };
@@ -71,11 +72,12 @@ const fullTechStack: SkillGroup[] = [
 
 const allSkills = fullTechStack.flatMap(cat => cat.skills);
 
-const SkillBadge = ({ skill }: { skill: Skill }) => {
+const SkillBadge = ({ skill, animated = false }: { skill: Skill; animated?: boolean }) => {
   const Icon = skill.component;
 
   return (
     <SpotlightCard
+      data-sound-hover={animated ? undefined : ""}
       className="mx-2 inline-flex items-center !p-0 !rounded-lg border border-border bg-card shadow-lg transition-all duration-300 cursor-default hover:border-primary/50 hover:z-10 hover:scale-[1.02] hover:shadow-2xl motion-reduce:hover:scale-100"
       spotlightColor="rgba(255, 255, 255, 0.08)"
     >
@@ -99,6 +101,7 @@ const SkillsSection = () => {
   const { ref, isVisible } = useScrollAnimation();
   const prefersReducedMotion = useReducedMotion();
   const [isExpanded, setIsExpanded] = useState(false);
+  const { playCue } = usePortfolioSound();
 
   // Split into 3 rows for marquee
   const row1 = allSkills.slice(0, Math.ceil(allSkills.length / 3));
@@ -121,7 +124,11 @@ const SkillsSection = () => {
           </div>
 
           <button
-            onClick={() => setIsExpanded(!isExpanded)}
+            data-sound-hover
+            onClick={() => {
+              setIsExpanded(!isExpanded);
+              playCue(isExpanded ? "close" : "open");
+            }}
             className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             aria-expanded={isExpanded}
             aria-controls="skills-content"
@@ -137,23 +144,23 @@ const SkillsSection = () => {
             {allSkills.map((skill) => <SkillBadge key={skill.name} skill={skill} />)}
           </div>
         ) : !isExpanded ? (
-          <div id="skills-content" className="flex flex-col gap-4 overflow-hidden relative w-full [mask-image:_linear-gradient(to_right,transparent_0,_black_128px,_black_calc(100%-128px),transparent_100%)] pb-4">
+          <div id="skills-content" data-sound-hover className="flex flex-col gap-4 overflow-hidden relative w-full [mask-image:_linear-gradient(to_right,transparent_0,_black_128px,_black_calc(100%-128px),transparent_100%)] pb-4">
 
             <div className="flex w-max animate-marquee">
               {[...row1, ...row1].map((skill, idx) => (
-                <SkillBadge key={`${skill.name}-${idx}`} skill={skill} />
+                <SkillBadge key={`${skill.name}-${idx}`} skill={skill} animated />
               ))}
             </div>
 
             <div className="flex w-max animate-marquee-reverse">
               {[...row2, ...row2].map((skill, idx) => (
-                <SkillBadge key={`${skill.name}-${idx}`} skill={skill} />
+                <SkillBadge key={`${skill.name}-${idx}`} skill={skill} animated />
               ))}
             </div>
 
             <div className="flex w-max animate-marquee">
               {[...row3, ...row3].map((skill, idx) => (
-                <SkillBadge key={`${skill.name}-${idx}`} skill={skill} />
+                <SkillBadge key={`${skill.name}-${idx}`} skill={skill} animated />
               ))}
             </div>
 

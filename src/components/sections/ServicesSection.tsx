@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+import { usePortfolioSound } from "@/lib/portfolioSounds";
 
 const services: { title: string; description: string; icon: LucideIcon }[] = [
   {
@@ -66,6 +67,7 @@ const services: { title: string; description: string; icon: LucideIcon }[] = [
 const ServicesSection = () => {
   const { ref, isVisible } = useScrollAnimation();
   const [showAllServices, setShowAllServices] = useState(false);
+  const { playCue } = usePortfolioSound();
 
   return (
     <section id="services" className="w-full relative py-2" aria-labelledby="services-title">
@@ -82,7 +84,7 @@ const ServicesSection = () => {
           </p>
         </div>
 
-        <div id="services-grid" className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div id="services-grid" data-sound-hover className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {(showAllServices ? services : services.slice(0, 3)).map(({ title, description, icon: Icon }) => (
             <SpotlightCard
               key={title}
@@ -103,7 +105,11 @@ const ServicesSection = () => {
             type="button"
             aria-expanded={showAllServices}
             aria-controls="services-grid"
-            onClick={() => setShowAllServices((showAll) => !showAll)}
+            data-sound-hover
+            onClick={() => {
+              setShowAllServices(!showAllServices);
+              playCue(showAllServices ? "close" : "open");
+            }}
             className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {showAllServices ? "See less" : "See more"}

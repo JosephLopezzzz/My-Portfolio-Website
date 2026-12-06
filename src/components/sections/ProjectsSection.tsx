@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+import { usePortfolioSound } from "@/lib/portfolioSounds";
 import {
   Dialog,
   DialogContent,
@@ -384,6 +385,7 @@ type ProjectsSectionProps = {
 
 const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
   const { ref, isVisible } = useScrollAnimation();
+  const { playCue } = usePortfolioSound();
   const isAllProjectsPage = mode === "all";
   const visibleProjects = isAllProjectsPage ? projects : projects.slice(0, 3);
   const ProjectTitle = isAllProjectsPage ? "h4" : "h3";
@@ -404,6 +406,8 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
             </h2>
             {isAllProjectsPage && (
               <Link
+                data-sound="click"
+                data-sound-hover
                 to="/"
                 className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
@@ -422,10 +426,11 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
               </h3>
             )}
             <SpotlightCard
+              data-sound-hover
               className="group flex h-full flex-col !rounded-xl !border-dotted !border-border/60 !bg-transparent !p-2.5"
             >
               {project.previewScreens ? (
-                <Dialog>
+                <Dialog onOpenChange={(open) => playCue(open ? "open" : "close")}>
                   <DialogTrigger asChild>
                     <button
                       type="button"
@@ -451,16 +456,17 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
                     {project.previewScreens.desktop ? (
                       <Tabs
                         defaultValue="mobile"
+                        onValueChange={() => playCue("select")}
                         className="flex min-h-0 flex-1 flex-col gap-3"
                       >
                         <TabsList
                           aria-label={`${project.title} screen sizes`}
                           className="grid h-11 w-full shrink-0 grid-cols-2 sm:w-64"
                         >
-                          <TabsTrigger value="mobile" className="min-h-11">
+                          <TabsTrigger data-sound-hover value="mobile" className="min-h-11">
                             Mobile
                           </TabsTrigger>
-                          <TabsTrigger value="desktop" className="min-h-11">
+                          <TabsTrigger data-sound-hover value="desktop" className="min-h-11">
                             Desktop
                           </TabsTrigger>
                         </TabsList>
@@ -524,6 +530,7 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
                 </Dialog>
               ) : (
                 <a
+                  data-sound={!project.link && project.download ? "download" : "click"}
                   href={project.link || project.download || project.github}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -580,7 +587,7 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
                       return (
                         <Tooltip key={tag}>
                           <TooltipTrigger asChild>
-                            <span role="img" aria-label={tag} tabIndex={0} className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground transition-opacity hover:opacity-70">
+                            <span data-sound-hover role="img" aria-label={tag} tabIndex={0} className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-muted-foreground transition-opacity hover:opacity-70">
                               {icon ? (
                                 icon
                               ) : (
@@ -604,6 +611,8 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
                 >
                   {project.github && (
                     <a
+                      data-sound="softClick"
+                      data-sound-hover
                       href={project.github}
                       target="_blank"
                       rel="noreferrer"
@@ -625,6 +634,8 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
                   <div className="flex items-center gap-2.5">
                     {project.download && (
                       <a
+                        data-sound="download"
+                        data-sound-hover
                         href={project.download}
                         target="_blank"
                         rel="noreferrer"
@@ -641,6 +652,8 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
 
                     {project.link && (
                       <a
+                        data-sound="click"
+                        data-sound-hover
                         href={project.link}
                         target="_blank"
                         rel="noreferrer"
@@ -664,6 +677,8 @@ const ProjectsSection = ({ mode = "featured" }: ProjectsSectionProps) => {
           {!isAllProjectsPage && (
             <div className="mt-7 flex justify-center">
               <Link
+                data-sound="click"
+                data-sound-hover
                 to="/projects"
                 className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >

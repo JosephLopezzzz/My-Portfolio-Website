@@ -2,6 +2,7 @@ import { ArrowUpRight, Briefcase, CalendarDays, Linkedin, Mail, X } from "lucide
 import { Close } from "@radix-ui/react-popover";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { bookingUrl, contactEmail, linkedInUrl } from "@/lib/contact";
+import { usePortfolioSound } from "@/lib/portfolioSounds";
 
 const actions = [
   {
@@ -28,11 +29,14 @@ const actions = [
 ];
 
 export default function WorkWithMe() {
+  const { playCue } = usePortfolioSound();
+
   return (
-    <Popover>
+    <Popover onOpenChange={(open) => playCue(open ? "open" : "close")}>
       <PopoverTrigger asChild>
         <button
           type="button"
+          data-sound-hover
           className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-[60] inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-foreground px-4 py-2.5 text-sm font-semibold text-background shadow-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Briefcase size={18} aria-hidden="true" />
@@ -50,7 +54,7 @@ export default function WorkWithMe() {
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 id="work-with-me-title" className="font-semibold">Work with me</h2>
           <Close asChild>
-            <button type="button" aria-label="Close contact options" className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button type="button" data-sound-hover aria-label="Close contact options" className="grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <X size={17} aria-hidden="true" />
             </button>
           </Close>
@@ -59,6 +63,8 @@ export default function WorkWithMe() {
           {actions.map(({ title, description, href, external, icon: Icon }) => (
             <li key={title}>
               <a
+                data-sound="softClick"
+                data-sound-hover
                 href={href}
                 target={external ? "_blank" : undefined}
                 rel={external ? "noopener noreferrer" : undefined}

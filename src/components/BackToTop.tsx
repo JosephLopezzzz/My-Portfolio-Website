@@ -21,6 +21,8 @@ const BackToTop = () => {
 
   return (
     <button
+      data-sound="click"
+      data-sound-hover
       onClick={scrollToTop}
       className="fixed bottom-24 right-6 md:bottom-24 md:right-8 z-50 p-3 rounded-full transition-all duration-300 hover:scale-110 animate-fade-in group flex items-center justify-center text-muted-foreground hover:text-primary"
       style={{

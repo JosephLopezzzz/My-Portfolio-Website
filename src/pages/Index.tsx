@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import ScrollProgress from "@/components/ScrollProgress";
 import ThemeToggle from "@/components/ThemeToggle";
+import PortfolioSoundToggle from "@/components/PortfolioSoundToggle";
 import { useDocumentMetadata } from "@/hooks/useDocumentMetadata";
 import ClickSpark from "@/components/ui/ClickSpark";
 import Particles from "@/components/ui/Particles";
@@ -68,7 +69,8 @@ const Index = () => {
       )}
       <RotatingCursor />
       <ScrollProgress />
-      <div className="fixed top-6 right-6 z-[60]">
+      <div className="fixed right-4 top-4 z-[60] flex items-center gap-1 sm:right-6">
+        <PortfolioSoundToggle />
         <ThemeToggle />
       </div>
       <Navbar />

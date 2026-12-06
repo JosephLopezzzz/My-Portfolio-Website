@@ -43,6 +43,7 @@ const ProcessSection = () => {
         </div>
 
         <SpotlightCard
+          data-sound-hover
           className="rounded-3xl border border-border/80 bg-card/60 p-4 shadow-lg backdrop-blur-xl sm:p-6"
           spotlightColor="rgba(255, 255, 255, 0.08)"
         >

@@ -2,10 +2,12 @@ import { useRef } from 'react';
 import { useTheme } from 'next-themes';
 import { flushSync } from 'react-dom';
 import { Spin } from '@/components/ui/spin';
+import { usePortfolioSound } from '@/lib/portfolioSounds';
 
 const ThemeToggle = () => {
-  const { theme, setTheme } = useTheme();
-  const isDark = theme === 'dark';
+  const { resolvedTheme, setTheme } = useTheme();
+  const { playCue } = usePortfolioSound();
+  const isDark = resolvedTheme === 'dark';
   const revealSequence = useRef(0);
 
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -14,6 +16,7 @@ const ThemeToggle = () => {
     const y = e.clientY;
 
     const nextTheme = isDark ? 'light' : 'dark';
+    playCue(nextTheme);
 
     if (!document.startViewTransition) {
       setTheme(nextTheme);
@@ -53,6 +56,7 @@ const ThemeToggle = () => {
   return (
     <Spin
       id="theme-toggle-button"
+      data-sound-hover
       className="relative flex items-center justify-center w-8 h-8 rounded-full hover:bg-secondary/50 transition-colors [&>svg]:w-6 [&>svg]:h-6 text-foreground"
       onClick={toggleTheme}
       duration={500}
