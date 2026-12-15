@@ -48,6 +48,14 @@ const certificationPaths: CertificationPath[] = [
     description: 'Excel · Power BI · SQL with SQLite · Python · Databricks',
     certifications: [
       {
+        title: 'Introduction to Data Science',
+        issuer: 'Cisco Networking Academy',
+        date: '2026',
+        link: '/certs/introduction-to-data-science.pdf',
+        badgeUrl: 'https://www.credly.com/badges/32329fa9-4d40-478a-8926-0cd3ebff1554/public_url',
+        image: '/certs/introduction-to-data-science.png',
+      },
+      {
         title: 'Excel Fundamentals',
         issuer: 'Coddy Team',
         date: '2026',
