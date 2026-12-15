@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { FaChartBar, FaFileExcel } from 'react-icons/fa';
-import { SiSqlite } from 'react-icons/si';
+import { SiDatabricks, SiSqlite } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { LayoutGrid } from 'lucide-react';
@@ -47,6 +47,7 @@ const fullTechStack: SkillGroup[] = [
       { name: 'Power BI', component: FaChartBar, iconClassName: 'text-[#F2C811]' },
       { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
       { name: 'SQLite', component: SiSqlite, iconClassName: 'text-[#003B57]' },
+      { name: 'Databricks', component: SiDatabricks, iconClassName: 'text-[#FF3621]' },
     ]
   },
   {
