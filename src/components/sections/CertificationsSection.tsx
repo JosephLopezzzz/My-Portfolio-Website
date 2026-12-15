@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
 import { FaChartBar, FaFileExcel } from 'react-icons/fa';
-import { SiSqlite } from 'react-icons/si';
+import { SiDatabricks, SiSqlite } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 import { usePortfolioSound } from "@/lib/portfolioSounds";
@@ -45,7 +45,7 @@ const certificationPaths: CertificationPath[] = [
   {
     id: 'data-analysis',
     title: 'Data Analysis',
-    description: 'Excel · Power BI · SQL with SQLite · Python',
+    description: 'Excel · Power BI · SQL with SQLite · Python · Databricks',
     certifications: [
       {
         title: 'Excel Fundamentals',
@@ -104,6 +104,13 @@ const certificationPaths: CertificationPath[] = [
         icons: [{ component: SiSqlite, alt: 'SQLite', className: 'text-[#003B57]' }],
       },
       pythonProgrammingCertification,
+      {
+        title: 'Databricks Fundamentals',
+        issuer: 'Databricks Academy',
+        date: '2026',
+        link: '/certs/databricks-fundamentals.pdf',
+        icons: [{ component: SiDatabricks, alt: 'Databricks', className: 'text-[#FF3621]' }],
+      },
     ],
   },
   {
